@@ -1,6 +1,9 @@
-streamlit>=1.35.0
-python-dotenv>=1.0.0
-pytest>=7.0.0
-plotly>=5.18.0
-supabase>=2.0.0
-reportlab>=4.0.0
+# Runtime dependencies, pinned exactly. Full transitive lock: requirements-lock.txt
+# (generated from the built web container: docker compose run --rm web pip freeze).
+Django==5.2.19
+psycopg[binary]==3.3.9
+celery[redis]==5.7.0
+redis==8.2.0
+gunicorn==27.0.1
+PyYAML==6.0.4
+whitenoise==6.12.0

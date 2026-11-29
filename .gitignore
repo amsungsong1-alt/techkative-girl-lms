@@ -1,8 +1,8 @@
 venv/
+.venv/
 __pycache__/
 *.pyc
 .env
-outputs/
-evaluations/
-outbox/
-.streamlit/secrets.toml
+staticfiles/
+.pytest_cache/
+test-results/

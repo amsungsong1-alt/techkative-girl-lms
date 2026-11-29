@@ -1,0 +1,5 @@
+# CI override: publish the database port so the test runner can reach it.
+services:
+  db:
+    ports:
+      - "5432:5432"
