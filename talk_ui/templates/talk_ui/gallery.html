@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load static talk_ui %}
+{% block title %}Talk UI component gallery · Tech-Kative Girl LMS{% endblock %}
+{% block content %}
+<h1>Talk UI component gallery</h1>
+<p>Every reusable component in the Tech-Kative Girl LMS, with accessibility notes. Manual screen-reader results
+are recorded in <code>docs/a11y-checklist.md</code>. Content on this page is <strong>SAMPLE</strong>.</p>
+
+<nav aria-labelledby="gallery-contents">
+  <h2 id="gallery-contents">Components</h2>
+  <ul>
+    {% for c in components %}<li><a href="#{{ c.slug }}">{{ c.name }}</a></li>{% endfor %}
+  </ul>
+</nav>
+
+{% for c in components %}
+<section class="tk-gallery-item" id="{{ c.slug }}" aria-labelledby="{{ c.slug }}-heading">
+  <h2 id="{{ c.slug }}-heading">{{ c.name }}</h2>
+  <div class="tk-gallery-demo">
+    {% include "talk_ui/gallery/"|add:c.slug|add:".html" %}
+  </div>
+  <h3>Accessibility notes</h3>
+  <ul>{% for note in c.notes %}<li>{{ note }}</li>{% endfor %}</ul>
+  <p class="tk-personas">Serves personas: {{ c.personas|join:", " }} (PROXY personas, see <code>docs/personas.md</code>).</p>
+</section>
+{% endfor %}
+{% endblock %}

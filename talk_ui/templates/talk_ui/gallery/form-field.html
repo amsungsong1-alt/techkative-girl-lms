@@ -1,0 +1,11 @@
+{% load talk_ui %}<h3>Default state</h3>
+<form class="tk-form" action="#form-field" method="get" novalidate>
+  {% tk_field sample_form.first_name %}
+  {% tk_field sample_form.language %}
+  {% tk_field sample_form.sms_reminders %}
+</form>
+<h3>Error state</h3>
+<form class="tk-form" action="#form-field" method="get" novalidate>
+  {% tk_field sample_form_errors.first_name %}
+  {% tk_field sample_form_errors.language %}
+</form>

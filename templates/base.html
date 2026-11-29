@@ -1,11 +1,13 @@
 {% load static %}<!doctype html>
-<html lang="{{ LANGUAGE_CODE|default:'en' }}">
+<html lang="{{ LANGUAGE_CODE|default:'en' }}"{% if tk_html_classes %} class="{{ tk_html_classes }}"{% endif %}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Tech-Kative Girl LMS{% endblock %}</title>
   <meta name="description" content="{% block description %}Tech-Kative Girl: digital skills learning for young women, by web, SMS, USSD and voice.{% endblock %}">
   <link rel="stylesheet" href="{% static 'css/base.css' %}">
+  <link rel="stylesheet" href="{% static 'talk_ui/talk-ui.css' %}">
+  <script src="{% static 'talk_ui/talk-ui.js' %}" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -16,9 +18,17 @@
     </a>
   </header>
   <main id="main" tabindex="-1">
+    <div class="tk-status-region" role="status">
+      {% for message in messages %}<p class="tk-status tk-status--{{ message.tags }}">{{ message }}</p>{% endfor %}
+    </div>
     {% block content %}{% endblock %}
   </main>
   <footer class="site-footer">
+    <nav aria-label="Footer">
+      <ul class="footer-links">
+        <li><a href="{% url 'talk_ui:display_settings' %}">Display settings</a></li>
+      </ul>
+    </nav>
     <p>Tech-Kative Girl LMS. This platform is in development and not yet open for enrolment.</p>
   </footer>
 </body>

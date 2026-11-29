@@ -1,0 +1,141 @@
+/* Talk UI: accessible component styles. Builds on the tokens in static/css/base.css.
+   Targets: WCAG 2.2 AA contrast, visible focus, targets >= 24x24 CSS px (44x44 for primary actions). */
+
+:root {
+  --surface: #f6f2f7;
+  --error: #b00020;          /* 6.9:1 on white */
+  --success-bg: #e6f4ea;
+  --success-text: #0d5222;
+  --btn-primary-bg: var(--brand);
+  --btn-primary-text: #ffffff;
+  --btn-secondary-bg: #ffffff;
+  --btn-secondary-text: var(--brand);
+}
+
+/* ---- Display modes ---- */
+html.tk-large-text { font-size: 125%; }
+
+html.tk-high-contrast {
+  --bg: #000000;
+  --text: #ffffff;
+  --muted: #ffffff;
+  --brand: #ffff00;
+  --brand-contrast: #000000;
+  --focus: #00ffff;
+  --border: #ffffff;
+  --surface: #000000;
+  --error: #ff8a80;
+  --success-bg: #000000;
+  --success-text: #ffffff;
+  --btn-primary-bg: #ffff00;
+  --btn-primary-text: #000000;
+  --btn-secondary-bg: #000000;
+  --btn-secondary-text: #ffff00;
+}
+@media (prefers-contrast: more) {
+  :root:not(.tk-high-contrast) {
+    --text: #000000;
+    --muted: #000000;
+    --border: #000000;
+  }
+}
+html.tk-high-contrast a { text-decoration-thickness: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
+
+/* ---- Icons ---- */
+.tk-icon { width: 1.25em; height: 1.25em; flex: none; vertical-align: middle; }
+
+/* ---- Buttons ---- */
+.tk-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  min-height: 44px; min-width: 44px; padding: 0.5rem 1.25rem;
+  border: 2px solid var(--btn-primary-bg); border-radius: 0.5rem;
+  font: inherit; font-weight: 600; line-height: 1.2; text-decoration: none; cursor: pointer;
+}
+.tk-btn--primary { background: var(--btn-primary-bg); color: var(--btn-primary-text); }
+.tk-btn--secondary { background: var(--btn-secondary-bg); color: var(--btn-secondary-text); }
+.tk-btn:hover { filter: brightness(1.1); }
+.tk-btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+
+.tk-row { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
+
+/* ---- Form fields ---- */
+.tk-form { display: grid; gap: 1.25rem; max-width: 32rem; }
+.tk-field { display: grid; gap: 0.35rem; margin: 0; }
+fieldset.tk-field { border: 0; padding: 0; min-width: 0; }
+.tk-label { font-weight: 600; padding: 0; }
+.tk-required { font-weight: 400; color: var(--muted); }
+.tk-help { margin: 0; color: var(--muted); font-size: 0.95em; }
+.tk-error { margin: 0; color: var(--error); font-weight: 600; display: flex; gap: 0.4rem; align-items: flex-start; }
+.tk-field input:not([type="checkbox"]):not([type="radio"]),
+.tk-field select,
+.tk-field textarea {
+  font: inherit; color: var(--text); background: var(--bg);
+  min-height: 44px; padding: 0.5rem 0.75rem; width: 100%;
+  border: 2px solid var(--muted); border-radius: 0.375rem;
+}
+.tk-field--invalid input:not([type="checkbox"]):not([type="radio"]) { border-color: var(--error); border-width: 3px; }
+.tk-field input:focus-visible, .tk-field select:focus-visible, .tk-field textarea:focus-visible {
+  outline: 3px solid var(--focus); outline-offset: 2px;
+}
+.tk-choices > div { display: grid; gap: 0.25rem; }
+.tk-choices label, .tk-check {
+  display: flex; align-items: center; gap: 0.75rem; min-height: 44px; cursor: pointer;
+}
+.tk-choices input, .tk-check input { width: 24px; height: 24px; margin: 0; flex: none; accent-color: var(--brand); }
+
+/* ---- Menu items ---- */
+.tk-menu { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; max-width: 32rem; }
+.tk-menu-item {
+  display: flex; align-items: center; gap: 0.75rem; min-height: 56px; padding: 0.5rem 1rem;
+  border: 2px solid var(--border); border-radius: 0.5rem; color: var(--text); text-decoration: none;
+  background: var(--bg);
+}
+.tk-menu-item:hover { border-color: var(--brand); }
+.tk-menu-item[aria-current="page"] { border-color: var(--brand); border-width: 3px; background: var(--surface); }
+.tk-menu-item__text { display: grid; flex: 1; }
+.tk-menu-item__label { font-weight: 600; }
+.tk-menu-item__hint { color: var(--muted); font-size: 0.95em; }
+.tk-menu-item .tk-icon:first-child { color: var(--brand); width: 1.75em; height: 1.75em; }
+
+/* ---- Audio player ---- */
+.tk-audio { margin: 0; padding: 1rem; border: 2px solid var(--border); border-radius: 0.5rem; display: grid; gap: 0.75rem; max-width: 32rem; }
+.tk-audio__label { font-weight: 600; }
+.tk-audio audio { width: 100%; }
+.tk-audio__controls { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
+.tk-audio__controls[hidden] { display: none; }
+.tk-audio__speeds { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.tk-audio__speed-label { font-weight: 600; }
+.tk-audio__time { margin: 0; width: 100%; color: var(--muted); }
+.tk-chip {
+  min-height: 44px; min-width: 56px; padding: 0.25rem 0.75rem; font: inherit; cursor: pointer;
+  border: 2px solid var(--brand); border-radius: 999px; background: var(--bg); color: var(--brand);
+}
+.tk-chip[aria-pressed="true"] { background: var(--btn-primary-bg); color: var(--btn-primary-text); font-weight: 700; }
+.tk-chip:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+.tk-transcript summary {
+  display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; cursor: pointer;
+  font-weight: 600; color: var(--brand);
+}
+.tk-transcript[open] summary span::after { content: " (open)"; font-weight: 400; }
+.tk-transcript__body { padding: 0.5rem 0 0; }
+
+/* ---- Status messages ---- */
+.tk-status-region:empty { display: none; }
+.tk-status {
+  margin: 0.5rem 0; padding: 0.75rem 1rem; border-radius: 0.375rem;
+  background: var(--success-bg); color: var(--success-text); border: 2px solid var(--success-text); font-weight: 600;
+}
+
+/* ---- Display settings form ---- */
+.tk-display-prefs { display: grid; gap: 1rem; max-width: 32rem; }
+
+/* ---- Gallery ---- */
+.tk-gallery-item { border-top: 2px solid var(--border); margin-top: 2rem; padding-top: 0.5rem; }
+.tk-gallery-demo { padding: 1rem; border: 2px dashed var(--border); border-radius: 0.5rem; margin: 1rem 0; }
+.tk-personas { color: var(--muted); }
+code, kbd { font-size: 0.95em; }

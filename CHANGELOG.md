@@ -4,6 +4,23 @@ All notable changes to the Tech-Kative Girl LMS. Each prompt from `docs/build-pr
 
 ## [Unreleased]
 
+### P1 · Accessible design system ("Talk UI")
+- New `talk_ui` app with template tags: `tk_button`, `tk_field` (visible labels, help and error text linked by
+  `aria-describedby`, `aria-invalid`, fieldset/legend for groups), `tk_menu_item` (icon + text), `tk_audio`
+  (play/pause, back 10 s, 0.75x/1x/1.25x, transcript toggle, native-controls fallback without JavaScript),
+  `tk_icon` (decorative only) and `tk_display_prefs`.
+- Large-text and high-contrast modes stored on the user's profile (`DisplayPreferences`), or in the session before
+  sign-up. Settings page at `/ui/display`, linked from every footer. `prefers-contrast: more` and
+  `prefers-reduced-motion` are respected.
+- `/ui/gallery` lists every component with accessibility notes and the personas it serves.
+- `docs/personas.md` (PROXY) and `docs/a11y-checklist.md` (one TalkBack + NVDA row per component; results blank
+  for human testers).
+- Custom user model `accounts.User`, added now so P2 can extend it. **Breaking for local databases created under
+  P0:** run `docker compose down -v` once before `docker compose up --build`.
+- Tests: 39 unit tests plus browser tests for axe in default/large-text/high-contrast/both modes and at 200% zoom,
+  touch-target sizes, decorative icons, audio controls, no-JavaScript fallback, transcript toggle and keyboard
+  focus visibility.
+
 ### P0 · Project setup and architecture record
 - Replaced the Tech-Kative AI-Readiness Diagnostic (Streamlit) with a new Django 5.2 project, `techkative_lms`.
   The old app remains in git history at `fd49bc0`.

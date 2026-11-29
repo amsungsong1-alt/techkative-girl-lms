@@ -1,0 +1,21 @@
+{% load talk_ui %}<figure class="tk-audio" data-tk-audio>
+  <figcaption class="tk-audio__label" id="{{ uid }}-label">{{ label }}</figcaption>
+  <audio id="{{ uid }}-audio" controls preload="{{ preload }}" aria-labelledby="{{ uid }}-label">
+    {% if src_opus %}<source src="{{ src_opus }}" type="audio/ogg; codecs=opus">{% endif %}
+    {% if src_mp3 %}<source src="{{ src_mp3 }}" type="audio/mpeg">{% endif %}
+    <a href="{{ src_mp3|default:src_opus }}">Download the audio</a>
+  </audio>
+  <div class="tk-audio__controls" role="group" aria-labelledby="{{ uid }}-label" hidden>
+    <button class="tk-btn tk-btn--primary" type="button" data-action="toggle">{% tk_icon "play" %}<span data-role="toggle-label">Play</span></button>
+    <button class="tk-btn tk-btn--secondary" type="button" data-action="replay">{% tk_icon "replay" %}<span>Back 10 seconds</span></button>
+    <div class="tk-audio__speeds" role="group" aria-labelledby="{{ uid }}-speed-label">
+      <span class="tk-audio__speed-label" id="{{ uid }}-speed-label">Speed</span>
+      {% for value, text in speeds %}<button class="tk-chip" type="button" data-action="speed" data-speed="{{ value }}" aria-pressed="{% if value == '1' %}true{% else %}false{% endif %}">{{ text }}</button>{% endfor %}
+    </div>
+    <p class="tk-audio__time"><span data-role="current">0:00</span> of <span data-role="duration">0:00</span></p>
+  </div>
+  <details class="tk-transcript">
+    <summary>{% tk_icon "lesson" %}<span>Show transcript</span></summary>
+    <div class="tk-transcript__body"{% if lang %} lang="{{ lang }}"{% endif %}>{{ transcript|linebreaks }}</div>
+  </details>
+</figure>

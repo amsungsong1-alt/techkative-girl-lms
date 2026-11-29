@@ -1,0 +1,10 @@
+{% load talk_ui %}<form class="tk-display-prefs" method="post" action="{% url 'talk_ui:preferences' %}">
+  <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+  <input type="hidden" name="next" value="{{ next_url }}">
+  <fieldset class="tk-field tk-field--group">
+    <legend class="tk-label">Display settings</legend>
+    <div class="tk-check"><input type="checkbox" id="tk-pref-large-text" name="large_text"{% if prefs.large_text %} checked{% endif %}><label for="tk-pref-large-text">Large text</label></div>
+    <div class="tk-check"><input type="checkbox" id="tk-pref-high-contrast" name="high_contrast"{% if prefs.high_contrast %} checked{% endif %}><label for="tk-pref-high-contrast">High contrast</label></div>
+  </fieldset>
+  {% tk_button "Save display settings" type="submit" icon="check" %}
+</form>
