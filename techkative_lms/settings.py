@@ -40,6 +40,8 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "core",
+    "accounts",
+    "talk_ui",
 ]
 
 MIDDLEWARE = [
@@ -66,6 +68,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "talk_ui.context_processors.display_preferences",
             ],
         },
     },
@@ -84,6 +87,8 @@ DATABASES = {
         "CONN_MAX_AGE": 60,
     }
 }
+
+AUTH_USER_MODEL = "accounts.User"
 
 AUTH_PASSWORD_VALIDATORS = []  # P2: learners sign in with phone + one-time code or PIN, not passwords.
 

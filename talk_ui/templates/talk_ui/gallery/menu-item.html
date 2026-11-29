@@ -1,0 +1,8 @@
+{% load talk_ui %}<nav aria-label="Sample learner menu">
+  <ul class="tk-menu">
+    <li>{% tk_menu_item "#menu-item" "Lesson" "lesson" hint="Continue where you stopped" current=True %}</li>
+    <li>{% tk_menu_item "#menu-item" "Quiz" "quiz" %}</li>
+    <li>{% tk_menu_item "#menu-item" "Progress" "progress" %}</li>
+    <li>{% tk_menu_item "#menu-item" "Help and report" "report" hint="Report a safety concern or a barrier" %}</li>
+  </ul>
+</nav>

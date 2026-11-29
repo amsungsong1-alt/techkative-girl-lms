@@ -1,11 +1,13 @@
 # Tech-Kative Girl LMS
 
 Digital skills learning for young women in Ghana, designed to work on any phone: web/PWA (offline), SMS, USSD
-and voice/IVR. **Status: in development (prompt P0 of 18). Not open for enrolment.**
+and voice/IVR. **Status: in development (prompts P0–P1 of P0–P18). Not open for enrolment.**
 
 - Build plan: [`docs/build-prompts.md`](docs/build-prompts.md)
 - Architecture: [`docs/ADR-001-architecture.md`](docs/ADR-001-architecture.md)
 - Rules for contributors and Claude Code: [`CLAUDE.md`](CLAUDE.md)
+- Build the next prompt: [`docs/HOW-TO-BUILD.md`](docs/HOW-TO-BUILD.md)
+- Component gallery (when running): <http://localhost:8080/ui/gallery>
 
 > This repository previously held the Tech-Kative AI-Readiness Diagnostic (Streamlit). That code remains in git
 > history at commit `fd49bc0`.

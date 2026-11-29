@@ -31,13 +31,17 @@ You are building the Tech-Kative Girl LMS in this repository. Non-negotiable rul
 ```
 techkative_lms/         Django project: settings.py, settings_test.py, urls.py, celery.py, wsgi/asgi
 core/                   Core app: assumptions loader, home + /healthz views, Celery smoke task
+accounts/               Custom User model (AUTH_USER_MODEL = accounts.User); roles and phone/PIN login come in P2
+talk_ui/                Talk UI design system (P1): template tags ({% load talk_ui %}: tk_button, tk_field,
+                        tk_menu_item, tk_audio, tk_icon, tk_display_prefs), components.py registry,
+                        display preferences (large text / high contrast), /ui/gallery, /ui/display
 templates/base.html     Base layout: skip link, header, <main id="main">, footer
 static/                 CSS and images (keep first-load weight within page_weight_budget_kb)
 config/assumptions.yaml Every ASSUMPTION/PROXY value -> settings.ASSUMPTIONS
 docker/                 Dockerfile, entrypoint.sh, nginx.conf
 docker-compose.yml      web, db, redis, worker, nginx  (docker-compose.ci.yml publishes the db port for CI)
-tests/                  pytest unit tests; tests/e2e = Playwright + axe-core
-docs/                   build-prompts.md (the plan), ADR-*.md, later a11y-checklist.md, logframe.md, ...
+tests/                  pytest unit tests (tests/ui = Talk UI); tests/e2e = Playwright + axe-core
+docs/                   build-prompts.md (the plan), ADR-*.md, personas.md (PROXY), a11y-checklist.md, ...
 .github/workflows/ci.yml  Builds containers, runs pytest + Playwright + axe on every push
 ```
 
@@ -49,3 +53,6 @@ docs/                   build-prompts.md (the plan), ADR-*.md, later a11y-checkl
   `core/assumptions.py`, in the same commit.
 - Dependencies are pinned exactly. If you change `requirements.txt`, regenerate `requirements-lock.txt` from the
   container (README, "Updating dependencies"). CI fails if the lock doesn't match.
+- Build learner-facing UI from Talk UI tags, not raw HTML. A new component must be added to
+  `talk_ui/components.py`, get a demo in `talk_ui/templates/talk_ui/gallery/<slug>.html`, and get a row in
+  `docs/a11y-checklist.md` (tests enforce this). Leave the checklist result cells blank for a human tester.

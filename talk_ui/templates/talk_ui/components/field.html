@@ -1,0 +1,15 @@
+{% load talk_ui %}{% if kind == "group" %}<fieldset class="tk-field tk-field--group{% if field.errors %} tk-field--invalid{% endif %}"{% if describedby %} aria-describedby="{{ describedby }}"{% endif %}>
+  <legend class="tk-label">{{ field.label }}{% if required %} <span class="tk-required">(required)</span>{% endif %}</legend>
+  {% if field.help_text %}<p class="tk-help" id="{{ help_id }}">{{ field.help_text }}</p>{% endif %}
+  {% if field.errors %}<p class="tk-error" id="{{ error_id }}">{% tk_icon "alert" %}<span>Error: {{ field.errors|join:" " }}</span></p>{% endif %}
+  <div class="tk-choices">{{ widget_html }}</div>
+</fieldset>{% elif kind == "checkbox" %}<div class="tk-field tk-field--checkbox{% if field.errors %} tk-field--invalid{% endif %}">
+  <div class="tk-check">{{ widget_html }}<label for="{{ auto_id }}">{{ field.label }}</label></div>
+  {% if field.help_text %}<p class="tk-help" id="{{ help_id }}">{{ field.help_text }}</p>{% endif %}
+  {% if field.errors %}<p class="tk-error" id="{{ error_id }}">{% tk_icon "alert" %}<span>Error: {{ field.errors|join:" " }}</span></p>{% endif %}
+</div>{% else %}<div class="tk-field{% if field.errors %} tk-field--invalid{% endif %}">
+  <label class="tk-label" for="{{ auto_id }}">{{ field.label }}{% if required %} <span class="tk-required">(required)</span>{% endif %}</label>
+  {% if field.help_text %}<p class="tk-help" id="{{ help_id }}">{{ field.help_text }}</p>{% endif %}
+  {% if field.errors %}<p class="tk-error" id="{{ error_id }}">{% tk_icon "alert" %}<span>Error: {{ field.errors|join:" " }}</span></p>{% endif %}
+  {{ widget_html }}
+</div>{% endif %}

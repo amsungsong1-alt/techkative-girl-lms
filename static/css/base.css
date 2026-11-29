@@ -42,3 +42,5 @@ h1 { font-size: 2rem; line-height: 1.25; margin: 1rem 0 0.5rem; }
 h2 { font-size: 1.375rem; margin-top: 2rem; }
 .lead { font-size: 1.25rem; color: var(--muted); }
 .site-footer { border-top: 1px solid var(--border); color: var(--muted); font-size: 1rem; margin-top: 2rem; }
+.footer-links { list-style: none; padding: 0; margin: 0 0 0.5rem; display: flex; flex-wrap: wrap; gap: 1rem; }
+.footer-links a { display: inline-flex; align-items: center; min-height: 44px; }
