@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      COMPOSE: docker compose -f docker-compose.yml -f docker-compose.ci.yml
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Create CI .env (throwaway secrets)
+        run: |
+          cp .env.example .env
+          sed -i "s/^DJANGO_SECRET_KEY=.*/DJANGO_SECRET_KEY=ci-$(openssl rand -hex 32)/" .env
+          sed -i "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=ci-$(openssl rand -hex 16)/" .env
+
+      - name: Build containers
+        run: $COMPOSE build
+
+      - name: Start stack (web, db, redis, worker, nginx)
+        run: $COMPOSE up -d --wait
+
+      - name: Smoke test through Nginx
+        run: |
+          curl --fail --silent --show-error http://localhost:8080/healthz
+          curl --fail --silent --show-error --output /dev/null http://localhost:8080/
+
+      - name: Lock file matches the built container
+        run: |
+          $COMPOSE run --rm --no-deps --entrypoint "" web \
+            pip freeze --exclude pip --exclude setuptools --exclude wheel \
+            | diff <(grep -v '^#' requirements-lock.txt) -
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+
+      - name: Install test dependencies
+        run: |
+          pip install -r requirements-dev.txt
+          python -m playwright install --with-deps chromium
+
+      - name: Migrations are up to date
+        run: |
+          set -a; . ./.env; set +a
+          POSTGRES_HOST=localhost DJANGO_SETTINGS_MODULE=techkative_lms.settings_test \
+            python manage.py makemigrations --check --dry-run
+
+      - name: pytest + Playwright + axe (Django live server)
+        run: |
+          set -a; . ./.env; set +a
+          POSTGRES_HOST=localhost pytest
+
+      - name: Playwright + axe through Nginx (the real stack)
+        run: |
+          set -a; . ./.env; set +a
+          POSTGRES_HOST=localhost E2E_BASE_URL=http://localhost:8080 pytest tests/e2e
+
+      - name: Container logs on failure
+        if: failure()
+        run: $COMPOSE logs --no-color
+
+      - name: Stop stack
+        if: always()
+        run: $COMPOSE down -v

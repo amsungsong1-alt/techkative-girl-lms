@@ -1,150 +1,65 @@
-# Tech-Kative AI-Readiness Diagnostic
+# Tech-Kative Girl LMS
 
-A structured institutional self-assessment instrument for African education systems. Assesses readiness to govern, deploy, and absorb AI across four pillars. Produces a readiness profile and a recommended pathway to a Stage 2 Diagnostic Engagement.
+Digital skills learning for young women in Ghana, designed to work on any phone: web/PWA (offline), SMS, USSD
+and voice/IVR. **Status: in development (prompt P0 of 18). Not open for enrolment.**
 
----
+- Build plan: [`docs/build-prompts.md`](docs/build-prompts.md)
+- Architecture: [`docs/ADR-001-architecture.md`](docs/ADR-001-architecture.md)
+- Rules for contributors and Claude Code: [`CLAUDE.md`](CLAUDE.md)
 
-## Quick start
+> This repository previously held the Tech-Kative AI-Readiness Diagnostic (Streamlit). That code remains in git
+> history at commit `fd49bc0`.
 
-```bash
-# 1. Activate virtual environment
-venv\Scripts\activate          # Windows
-source venv/bin/activate       # Mac/Linux
+## Run the stack
 
-# 2. Install dependencies
-pip install -r requirements.txt
-
-# 3. Copy env config (leave blank to use local outbox/ fallback)
-cp .env.example .env
-
-# 4. Run the app
-streamlit run app.py
-```
-
-Open [http://localhost:8501](http://localhost:8501) in your browser.
-
----
-
-## Project structure
-
-```
-app.py            Streamlit entry point — 6-screen router
-framework.py      Item bank, pillar defs, scoring config, observation templates
-scoring.py        Pure scoring functions (no Streamlit dependency)
-report.py         HTML report builder
-email_service.py  SMTP sender with ./outbox/ local fallback
-state.py          st.session_state helpers
-styles.py         Brand CSS injected via st.markdown
-assets/logo.png   Tech-Kative logo (supply your own — text fallback if absent)
-tests/            Unit tests for scoring and observation logic
-outbox/           Local email output (created automatically in dev mode)
-```
-
----
-
-## Running tests
+Requires Docker with Compose v2.
 
 ```bash
-python -m pytest tests/ -v
+cp .env.example .env    # then set DJANGO_SECRET_KEY and POSTGRES_PASSWORD
+docker compose up --build
 ```
 
-All scoring and observation logic is covered before any UI work runs.
+Open <http://localhost:8080>. Services: `web` (Django + Gunicorn), `db` (PostgreSQL 16), `redis`, `worker`
+(Celery) and `nginx`. The `web` container runs migrations and collects static files on start.
+`/healthz` checks the database.
 
----
+## Run the tests
 
-## Email configuration
+Tests run on your machine against the Compose database.
 
-### Local development
+```bash
+docker compose -f docker-compose.yml -f docker-compose.ci.yml up -d db
+python3.12 -m venv .venv && . .venv/bin/activate
+pip install -r requirements-dev.txt
+python -m playwright install chromium
+set -a; . ./.env; set +a
+POSTGRES_HOST=localhost pytest
+```
 
-Copy `.env.example` to `.env` and fill in your SMTP credentials.
+To run the browser and axe tests through Nginx against the full stack:
 
-| Variable | Description |
-|---|---|
-| `SMTP_HOST` | SMTP server (e.g. `smtp.gmail.com`) |
-| `SMTP_PORT` | Port — typically `587` for STARTTLS |
-| `SMTP_USER` | Login username |
-| `SMTP_PASS` | Password or app-specific password (Gmail: create one at myaccount.google.com/apppasswords) |
-| `FROM_ADDRESS` | Sender address shown to recipients |
-| `TECHKATIVE_INBOX` | Internal notification address |
+```bash
+E2E_BASE_URL=http://localhost:8080 pytest tests/e2e
+```
 
-**Local dev fallback:** if no SMTP vars are set, emails are written to `./outbox/` as `.html` files and logged to the console.
+CI (`.github/workflows/ci.yml`) builds the containers, starts the stack, checks the lock file, and runs both test
+passes on every push.
 
----
+## Configuration
 
-## Deploying to Streamlit Community Cloud
+- Environment: `.env` (see `.env.example`). Never commit `.env`.
+- Assumptions: every ASSUMPTION/PROXY value (languages, USSD limits, page-weight budget, cost cap, ...) lives in
+  [`config/assumptions.yaml`](config/assumptions.yaml) and is available as `settings.ASSUMPTIONS`.
 
-1. **Push to GitHub** — push the project to a public or private GitHub repository. The `.gitignore` already excludes `.env` and `secrets.toml`.
+## Updating dependencies
 
-2. **Create the app** — go to [share.streamlit.io](https://share.streamlit.io), sign in, click **New app**, and point it at your repo / `app.py`.
+1. Edit the exact pins in `requirements.txt` (runtime) or `requirements-dev.txt` (tests).
+2. Regenerate `requirements-lock.txt` in a clean container that uses the same base image as `docker/Dockerfile`:
 
-3. **Configure secrets** — in the Streamlit Cloud dashboard: **App settings → Secrets**. Paste the contents of `.streamlit/secrets.toml.example` with your real credentials filled in:
+```bash
+docker run --rm -v "$PWD/requirements.txt:/r.txt:ro" python:3.12.16-slim sh -c \
+  "pip install -q -r /r.txt && pip freeze --exclude pip --exclude setuptools --exclude wheel"
+```
 
-   ```toml
-   SMTP_HOST = "smtp.gmail.com"
-   SMTP_PORT = "587"
-   SMTP_USER = "your.address@gmail.com"
-   SMTP_PASS = "your_app_password_here"
-   FROM_ADDRESS = "diagnostics@techkative.com"
-   TECHKATIVE_INBOX = "info@techkative.com"
-   ```
-
-4. **Deploy** — click Deploy. Streamlit Cloud will install `requirements.txt` and start the app. The `_load_streamlit_secrets()` function in `app.py` automatically bridges the Cloud secrets into the email pipeline.
-
-> **Note on the logo:** place `assets/logo.png` in the repo before deploying so it appears in the header. The app renders a text fallback if the file is absent.
-
----
-
-## Adding or editing assessment items
-
-All 24 items, pillar definitions, scoring thresholds, and observation templates live in **`framework.py`**. No application code needs to change when:
-
-- Rewording a question or help text
-- Adjusting a 5-point option label
-- Changing tier thresholds
-- Adding, removing, or reordering pillars or items (also update tests)
-
-The scoring and observation engines read directly from `framework.PILLARS` and `framework.OBSERVATION_RULES`.
-
----
-
-## Methodology
-
-**Pillar score** = mean(item scores) × 20 → range 20–100
-
-**Composite** = unweighted mean of four pillar scores
-
-**Tiers:**
-
-| Score | Tier |
-|---|---|
-| 0–39 | Pre-foundational |
-| 40–59 | Foundational |
-| 60–79 | Developing |
-| 80–100 | Mature |
-
-**Observation rules (deterministic, no LLM):**
-
-| Rule | Condition | Pattern |
-|---|---|---|
-| R1 | Always | Lowest pillar + lowest item spotlight |
-| R2 | p1 ≥ 60 AND p2 < 50 | Policy strong, data weak |
-| R3 | p1 − p4 ≥ 20 | Ethics below governance |
-| R4 | p3 lowest AND composite ≥ 50 AND gap ≥ 15 | Capacity drag |
-| R5 | Fallback | Balanced profile |
-
----
-
-## Deferred to v2
-
-- Database persistence
-- PDF report generation
-- Admin dashboard
-- Multilingual support
-- Anonymised aggregate insights
-- Authentication
-
----
-
-## Contact
-
-info@techkative.com
+3. Replace everything below the two `#` header lines of `requirements-lock.txt` with that output, then rebuild
+   (`docker compose build`). CI fails if the lock and the built container disagree.

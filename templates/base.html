@@ -1,0 +1,25 @@
+{% load static %}<!doctype html>
+<html lang="{{ LANGUAGE_CODE|default:'en' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Tech-Kative Girl LMS{% endblock %}</title>
+  <meta name="description" content="{% block description %}Tech-Kative Girl: digital skills learning for young women, by web, SMS, USSD and voice.{% endblock %}">
+  <link rel="stylesheet" href="{% static 'css/base.css' %}">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <a class="brand" href="{% url 'home' %}">
+      <img src="{% static 'img/logo-192.webp' %}" alt="" width="48" height="48">
+      <span>Tech-Kative Girl</span>
+    </a>
+  </header>
+  <main id="main" tabindex="-1">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="site-footer">
+    <p>Tech-Kative Girl LMS. This platform is in development and not yet open for enrolment.</p>
+  </footer>
+</body>
+</html>

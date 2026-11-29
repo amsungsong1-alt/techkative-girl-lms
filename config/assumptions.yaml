@@ -1,0 +1,16 @@
+# Tech-Kative Girl LMS: configuration values that are ASSUMPTION or PROXY.
+#
+# Rule 7 (CLAUDE.md): every value that is an assumption or proxy lives here, never hard-coded in views.
+# Each key carries a comment naming its source, or "assumption".
+# Loaded once at startup into django.conf.settings.ASSUMPTIONS (see core/assumptions.py).
+# When the pilot (P18) or primary research measures a value, replace it here and note the source and date.
+
+languages_mvp: [en, tw, dag]   # assumption: English, Asante Twi, Dagbani (northern-Ghana focus)
+languages_phase2: [ee, gaa, dga]   # assumption: Ewe, Ga, Dagaare
+ussd_max_chars: 160            # 182 is the max; 160 is the safe cross-operator limit (Clickatell guidance)
+ussd_idle_timeout_seconds: 60  # assumption — verify with aggregator for MTN/Telecel/AT Ghana
+page_weight_budget_kb: 300     # assumption — data cost ~US$0.40-0.96/GB (Cable.co.uk 2025 vs NCA)
+channel_cost_cap_ghs_per_learner_month: 10   # proxy from third-party rate cards — verify
+inactivity_days: 7             # assumption: dropout-risk alert after 7 days with no activity
+min_subgroup_n: 10             # assumption: withhold subgroup statistics below 10 learners ("too few to report")
+pilot_mode: true               # true until a DPC registration reference is recorded (NOT YET KNOWN)
